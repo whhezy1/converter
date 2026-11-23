@@ -1,0 +1,210 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   DUAL MONOCHROME THEME SYSTEM
+   Every surface/text color in the app resolves through these variables.
+   Dark = default (#000 / #09090b / #fff). Light = paper (#fff / #f4f4f5 / #000).
+--------------------------------------------------------------------------- */
+
+:root {
+  --bg: #000000;
+  --panel: #09090b;
+  --line: #27272a;
+  --fg: #ffffff;
+  --z300: #d4d4d8;
+  --z400: #a1a1aa;
+  --z500: #71717a;
+  --z600: #52525b;
+  --z700: #3f3f46;
+  --z800: #27272a;
+  --z900: #18181b;
+  --glow: rgba(255, 255, 255, 0.06);
+  --grid: rgba(255, 255, 255, 0.035);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --panel: #f4f4f5;
+  --line: #e4e4e7;
+  --fg: #000000;
+  --z300: #3f3f46;
+  --z400: #52525b;
+  --z500: #71717a;
+  --z600: #a1a1aa;
+  --z700: #d4d4d8;
+  --z800: #e4e4e7;
+  --z900: #f4f4f5;
+  --glow: rgba(0, 0, 0, 0.14);
+  --grid: rgba(0, 0, 0, 0.05);
+  color-scheme: light;
+}
+
+@theme {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-caret: caret 1.1s steps(1) infinite;
+  --animate-rise: rise 0.38s cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-fade: fade 0.28s ease both;
+  --animate-tick: tick 0.24s ease both;
+  --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
+  --animate-blink: blink 1.4s ease-in-out infinite;
+  --animate-toast: toast 0.34s cubic-bezier(0.34, 1.3, 0.5, 1) both;
+  --animate-drawer: drawer 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-pop: pop 0.3s cubic-bezier(0.34, 1.4, 0.5, 1) both;
+  --animate-shake: shake 0.45s ease both;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes caret {
+    0%, 55% { opacity: 1; }
+    56%, 100% { opacity: 0; }
+  }
+  @keyframes rise {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes tick {
+    from { opacity: 0.35; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes toast {
+    from { opacity: 0; transform: translate(-50%, -14px) scale(0.94); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
+  @keyframes drawer {
+    from { transform: translateX(-102%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.92) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+}
+
+/* Remap Tailwind's palette onto the live theme variables. Inversion
+   semantics (active:bg-white active:text-black etc.) survive both themes
+   because "white" and "black" swap together. */
+@theme inline {
+  --color-black: var(--bg);
+  --color-white: var(--fg);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-zinc-300: var(--z300);
+  --color-zinc-400: var(--z400);
+  --color-zinc-500: var(--z500);
+  --color-zinc-600: var(--z600);
+  --color-zinc-700: var(--z700);
+  --color-zinc-800: var(--z800);
+  --color-zinc-900: var(--z900);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-black font-display text-white antialiased;
+    overscroll-behavior-y: none;
+  }
+  button {
+    touch-action: manipulation;
+  }
+  /* high-contrast keyboard focus ring everywhere */
+  :focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+}
+
+/* Reduce-motion accessibility preference — kills flips, slides, marquee */
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Safe-area insets — keep the header clear of the notch/island and the
+   keypad clear of the home indicator on real devices (Capacitor & PWA
+   standalone). Resolves to 0 on ordinary browsers. Requires
+   viewport-fit=cover in index.html. */
+@utility safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Flag emoji rendered in strict monochrome inside the app */
+.flag-mono {
+  filter: grayscale(1) contrast(1.05);
+}
+
+/* Ambient desktop backdrop — uses theme-aware grid lines */
+.bg-blueprint {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.bg-vignette {
+  background:
+    radial-gradient(60% 50% at 50% 0%, var(--glow), transparent 70%),
+    radial-gradient(120% 90% at 50% 110%, rgba(0, 0, 0, 0.25), transparent 60%);
+}
+
+.shadow-shell {
+  box-shadow: 0 0 90px var(--glow);
+}
+
+/* Receipt printing: hide the app, show only the receipt card */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #receipt-card,
+  #receipt-card * {
+    visibility: visible;
+  }
+  #receipt-card {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+  }
+}
