@@ -1,0 +1,42 @@
+require 'base64'
+
+default_platform(:ios)
+
+platform :ios do
+  desc 'Build a signed app-store IPA and upload it to TestFlight'
+  lane :beta do
+    api_key = app_store_connect_api_key(
+      key_id: ENV['ASC_KEY_ID'],
+      issuer_id: ENV['ASC_ISSUER_ID'],
+      key_content: ENV['ASC_KEY_CONTENT'],
+      in_house: false
+    )
+
+    if ENV['IOS_CERT_BASE64'] && !ENV['IOS_CERT_BASE64'].empty?
+      import_certificate(
+        certificate_data: ENV['IOS_CERT_BASE64'],
+        certificate_password: ENV['IOS_CERT_PASSWORD'],
+        keychain_name: 'fastlane_tmp_keychain',
+        keychain_password: 'temp'
+      )
+    end
+
+    if ENV['IOS_PROFILE_BASE64'] && !ENV['IOS_PROFILE_BASE64'].empty?
+      profile_path = '/tmp/monofx_appstore.mobileprovision'
+      File.binwrite(profile_path, Base64.decode64(ENV['IOS_PROFILE_BASE64']))
+      install_provisioning_profile(path: profile_path)
+    end
+
+    build_app(
+      workspace: 'Runner.xcworkspace',
+      scheme: 'Runner',
+      export_method: 'app-store',
+      output_directory: 'build/ios/ipa'
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      skip_waiting_for_build_processing: true
+    )
+  end
+end

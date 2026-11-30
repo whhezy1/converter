@@ -1,0 +1,6 @@
+# ShipStudio metadata
+.shipstudio/
+
+# Web app dependencies and build output
+node_modules/
+dist/
